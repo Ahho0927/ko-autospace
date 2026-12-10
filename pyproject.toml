@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ko-autospace"
+version = "0.1.0"
+description = "Korean automatic spacing for Plover systems that output Hangul"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["plover>=4.0.0", "kiwipiepy>=0.19,<1"]
+
+[project.entry-points."plover.extension"]
+ko-autospace = "ko_autospace:Autospace"
+
+[project.entry-points."plover.meta"]
+ko_spacing = "ko_autospace:spacing_command"
+
+[tool.setuptools.packages.find]
+include = ["ko_autospace"]
