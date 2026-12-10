@@ -1,10 +1,12 @@
 # ko-autospace
 
-Plover가 출력한 한글을 문장 단위로 검사하고, 띄어쓰기를 수정하는 플러그인입니다. 띄어쓰기 검사는 로컬에서 Kiwi로 처리합니다.
+[한국어](README.ko.md)
 
-## 설치
+ko-autospace is a Plover plugin that corrects spacing in Hangul output one sentence at a time. It uses Kiwi to process text locally.
 
-아래 명령어 중 하나를 실행 하고 Plover를 재기동 후, **설정 → 플러그인**으로 가서 ko-autospace 플러그인을 켭니다.
+## Installation
+
+Run the commands for your platform from the repository root, restart Plover, and enable **ko-autospace** under **Configure → Plugins**.
 
 ### macOS
 
@@ -16,14 +18,14 @@ PYTHONUSERBASE="$HOME/Library/Application Support/plover/plugins/mac" \
 
 ### Windows
 
-Plover에 포함된 Python과 버전 및 아키텍처가 같은 CPython으로 플러그인과 Kiwi 의존성의 휠을 준비합니다. 이 단계에서 소스로 배포된 Kiwi 모델도 휠로 빌드됩니다.
+Use a CPython installation that matches the version and architecture of Plover's bundled Python to build wheels for the plugin and its Kiwi dependencies. This also builds a wheel for the Kiwi model when it is distributed as source.
 
 ```sh
 python -m pip wheel --no-deps --wheel-dir dist .
 python -m pip wheel --wheel-dir dist "kiwipiepy>=0.19,<1"
 ```
 
-Windows PowerShell에서는 `plover_console.exe`의 실제 경로를 지정합니다.
+In PowerShell, substitute the actual path to `plover_console.exe`.
 
 ```powershell
 & "C:\path\to\plover_console.exe" -s plover_plugins install --no-index --find-links ".\dist" ".\dist\ko_autospace-0.1.0-py3-none-any.whl"
@@ -31,30 +33,32 @@ Windows PowerShell에서는 `plover_console.exe`의 실제 경로를 지정합�
 
 ### Linux
 
-Linux에서는 AppImage의 실제 경로와 파일명을 지정합니다.
+Build the wheels using the same two commands shown above. Substitute the actual path and filename of your Plover AppImage.
 
 ```sh
 "$HOME/Downloads/plover.AppImage" -s plover_plugins install --no-index --find-links ./dist ./dist/ko_autospace-0.1.0-py3-none-any.whl
 ```
 
-### Python 환경에 설치한 Plover
+### Plover installed in a Python environment
 
-## 동작
+Run `python -m pip install .` in the same Python environment that runs Plover.
 
-Plover 출력으로 마침표, 물음표, 느낌표, 줄바꿈이 감지되면 문장을 교정합니다. Plover에서 출력을 되돌리면 추가된 공백도 함께 묶여 사라집니다.
+## How it works
 
-사용자가 의도적으로 입력한 기존 공백과 사전 내부 텍스트는 보존하고, 출력 사이의 빈 경계에만 공백을 추가합니다.
+The plugin corrects spacing when Plover outputs a period, question mark, exclamation point, or line break. Undoing a translation in Plover also removes the space added before it.
+
+The plugin preserves existing spaces and the text inside dictionary translations. It only adds spaces at unspaced boundaries between translations.
 
 ```
-'잘못'을 하나의 스트로크로 입력한 경우 -> 잘못했다.
-'못했'을 하나의 스트로크로 입력한 경우 -> 잘 못했다.
+Entering '잘못' in one stroke -> 잘못했다.
+Entering '못했' in one stroke -> 잘 못했다.
 ```
 
-### 사전 명령
+### Dictionary commands
 
-- `{:ko_spacing:reset}`은 추적 중인 문장을 초기화합니다. 문서나 커서 위치를 바꿨을 때 사용할 수 있습니다.
-- `{:ko_spacing:ignore}`는 같은 사전 항목이 출력하는 문장부호를 문장 끝 판정에서 제외합니다. 예를 들어 소수점을 `{:ko_spacing:ignore}{^.^}`로 정의하면 `3.`에서 교정을 시작하지 않고 다음 입력을 이어서 추적합니다.
+- `{:ko_spacing:reset}` clears the sentence being tracked. Use it after switching documents or moving the cursor.
+- `{:ko_spacing:ignore}` excludes punctuation emitted by the same dictionary entry from sentence-end detection. For example, define the decimal point as `{:ko_spacing:ignore}{^.^}` to keep tracking input after `3.` without triggering correction.
 
-## Kiwi와 의존성 라이선스
+## Kiwi and dependency licensing
 
-ko-autospace는 [Kiwi](https://github.com/bab2min/kiwipiepy)를 사용합니다. 이 저장소와 플러그인 휠에는 Kiwi 코드나 모델을 포함하지 않습니다.
+ko-autospace uses [Kiwi](https://github.com/bab2min/kiwipiepy). Kiwi's code and models are installed as separate dependencies.
